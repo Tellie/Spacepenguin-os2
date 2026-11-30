@@ -2,6 +2,9 @@
 # Qt installed by install-deps.sh / install-deps.ps1
 .qt/
 /build*/
+# OS/2 build directories (e.g. 1520-685) and logs
+/1520-*/
+*.log
 build-*/
 cmake-build-*/
 out/
