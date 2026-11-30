@@ -414,6 +414,10 @@ BrowserWindow::BrowserWindow(ProfileServices services, QWidget *parent)
 
 BrowserWindow::~BrowserWindow()
 {
+    // The tabs are destroyed after this body, while this window is already half
+    // gone; their destroyed() handlers (prompts, session save) must not run then.
+    for (WebView *view : findChildren<WebView *>())
+        view->disconnect(this);
     ServiceRegistry &shared = registry();
     if (m_tabBar)
         m_tabBar->disconnect(this);
@@ -1833,10 +1837,18 @@ void BrowserWindow::restoreSession()
     static bool closingWatched = false;
     if (!closingWatched) {
         closingWatched = true;
-        connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] {
+        const auto markClosed = [] {
             QSettings settings;
             Session::markClosed(settings);
-        });
+            settings.sync();
+        };
+        connect(qApp, &QCoreApplication::aboutToQuit, qApp, markClosed);
+#ifdef __OS2__
+        // On OS/2 the process does not always get as far as aboutToQuit after the
+        // last window closes, so closing the last window already counts as a
+        // proper close.
+        connect(qApp, &QGuiApplication::lastWindowClosed, qApp, markClosed);
+#endif
     }
 
     // After a restart for the VPN, the tabs come back once whatever the setting.
