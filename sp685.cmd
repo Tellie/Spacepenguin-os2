@@ -22,16 +22,18 @@ end
 '@SET BEGINLIBPATH=' || qt || '\bin;' || qt || '\lib;%BEGINLIBPATH%'
 '@SET PATH=' || qt || '\bin;%PATH%'
 
-/* Oude instellingen voor QtWebEngine 6.2.6 weg */
-'@SET QTWEBENGINE_CHROMIUM_FLAGS='
-'@SET QT_LOGGING_RULES=qt.text.font.db=false'
+/* Oude instellingen voor QtWebEngine 6.2.6 weg. Via value() en niet via  */
+/* SET: CMD.EXE weigert een tweede '=' in de waarde (SYS1003).           */
+env = 'OS2ENVIRONMENT'
+call value 'QTWEBENGINE_CHROMIUM_FLAGS', '', env
+call value 'QT_LOGGING_RULES', 'qt.text.font.db=false', env
 
 if translate(arg(1)) = 'LOG' then do
-    '@SET SPACEPENGUIN_JS_CONSOLE=1'
+    call value 'SPACEPENGUIN_JS_CONSOLE', '1', env
     '@"' || exe || '"'
 end
 else do
-    '@SET SPACEPENGUIN_JS_CONSOLE='
+    call value 'SPACEPENGUIN_JS_CONSOLE', '', env
     '@"' || exe || '" >nul 2>&1'
 end
 exit rc
