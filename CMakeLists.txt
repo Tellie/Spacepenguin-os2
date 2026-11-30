@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 # Must be set before project() to reach the compiler and the Info.plist.
-set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0" CACHE STRING "Minimum macOS version")
 
 project(SpacePenguin
     VERSION 1.0.0
@@ -13,7 +13,7 @@ project(SpacePenguin
 # need plain numbers and take VERSION above. It is VERSION itself, or VERSION with
 # a pre-release suffix ("-rc.1") while a release is being tried out; the release
 # tag is "v" and this name.
-set(SPACEPENGUIN_VERSION_NAME "1.0.0-rc.7")
+set(SPACEPENGUIN_VERSION_NAME "1.0.0-rc.8")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -754,6 +754,12 @@ if(UNIX AND NOT APPLE)
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
     set(CPACK_STRIP_FILES ON)
     set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${PROJECT_VERSION}-${CMAKE_SYSTEM_PROCESSOR}")
+    # The package's own version: 1.0.0-rc.7 becomes 1.0.0~rc.7, which dpkg and RPM
+    # both sort before 1.0.0, so each release candidate updates the one before it
+    # and the final version updates them all.
+    string(REPLACE "-" "~" SPACEPENGUIN_PACKAGE_VERSION "${SPACEPENGUIN_VERSION_NAME}")
+    set(CPACK_DEBIAN_PACKAGE_VERSION "${SPACEPENGUIN_PACKAGE_VERSION}")
+    set(CPACK_RPM_PACKAGE_VERSION "${SPACEPENGUIN_PACKAGE_VERSION}")
 
     # Debian / Ubuntu
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)

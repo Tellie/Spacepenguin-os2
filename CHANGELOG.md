@@ -7,6 +7,23 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0-rc.8] - 2026-11-27
+
+### Security
+
+- The AppImage, Windows, macOS, Android and iOS builds now use Qt 6.11.3, whose web engine is Chromium 140 with its security fixes. They were on Qt 6.8.3, with Chromium 122 from early 2024. The Flatpak and Linux distribution packages already used their own newer Qt.
+
+### Changed
+
+- macOS 13 Ventura or newer and iOS 17 or newer are needed, as Qt 6.11 needs; macOS 12 Monterey and iOS 16 stay on 1.0.0-rc.7.
+
+### Fixed
+
+- Turning blocking off for a site now lets through everything its pages load. It used to cover only requests to the site's own address, so a shop's images and scripts from its other domains (ebaystatic.com for eBay) were still blocked, and turning it off didn't fix a broken page.
+- Linux packages: release candidates now have the version `1.0.0~rc.N` in the .deb and .rpm (it was `1.0.0` for every one), so apt and dnf update from one to the next and to 1.0.0.
+- Linux packages: each .deb and .rpm is named after the distribution it was built for (`spacepenguin-1.0.0-rc.8-debian13-amd64.deb`), so a release keeps all of them. Debian's and Ubuntu's .deb (and Fedora's and openSUSE's .rpm) had the same name, and a release kept only one: rc.7's .rpm is openSUSE's, which does not install on Fedora.
+- The .deb could carry stray bytes after its contents, which dpkg ignores but apt's own reader refuses (`apt install ./file.deb` on some systems, and package repositories). It is now rewritten with dpkg-deb.
+
 ## [1.0.0-rc.7] - 2026-11-24
 
 ### Added
@@ -128,7 +145,8 @@ their store, sites installed as apps, saved logins (about:logins), crash
 recovery, roles for developers, gamers, students, workers and teachers, and
 packages for Windows, macOS, Linux, the BSDs, Chromebooks, Android and iPhone.
 
-[Unreleased]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.7...HEAD
+[Unreleased]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.8...HEAD
+[1.0.0-rc.8]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.7...v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.6...v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.5...v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/developer1-vd/SpacePenguin/compare/v1.0.0-rc.4...v1.0.0-rc.5

@@ -5,7 +5,7 @@
 #  Maakt een map dist/SpacePenguin met:
 #    - SpacePenguin.exe en een startscript (SpacePenguin.cmd)
 #    - alle DLL's die het programma nodig heeft en die van H: komen
-#      (Qt 6.8.3, QtWebEngine 6.2.6 en je eigen builds), ook indirect
+#      (Qt, QtWebEngine en je eigen builds), ook indirect
 #    - Qt-plugins, QtWebEngineProcess.exe, de WebEngine-resources en -locales
 #    - LEESMIJ.txt met de RPM-pakketten die gebruikers zelf moeten installeren
 #  en, als 7z of 7za gevonden wordt, SpacePenguin-<versie>-os2.7z.
@@ -13,13 +13,30 @@
 #  DLL's van C: (RPM, LIBC, OS/2 zelf) gaan NIET mee: die zet het script
 #  alleen in LEESMIJ.txt, met het RPM-pakket erbij als rpm dat weet.
 #
-#  Gebruik (vanuit de bronmap, na gcc1520-683.cmd en na sh qt683.sh):
-#     sh package-os2.sh
+#  Gebruik (vanuit de bronmap, na het bouwen):
+#     sh package-os2.sh          Qt 6.8.5 van Paul Smedley (na sh qt685.sh)
+#     sh package-os2.sh 683      eigen Qt 6.8.3 + QtWebEngine 6.2.6 (na sh qt683.sh)
 # ---------------------------------------------------------------------------
 
 # ---- Instellingen (pas aan indien nodig) ----------------------------------
-QT_PREFIX="h:/usr/qt6-683"     # qtbase 6.8.3 + QtWebEngine 6.2.6
-BUILD_DIR="1520-683"           # waar qt683.sh bouwt
+case "$1" in
+    683)
+        QT_PREFIX="h:/usr/qt6-683"     # eigen qtbase 6.8.3 + QtWebEngine 6.2.6
+        BUILD_DIR="1520-683"           # waar qt683.sh bouwt
+        BUILD_SCRIPT="qt683.sh"
+        QT_DESC="Qt 6.8.3 en QtWebEngine 6.2.6 (Chromium 94)"
+        ;;
+    ""|685)
+        QT_PREFIX="h:/usr/qt6-6.8.x"   # Qt 6.8.5 met QtWebEngine van Paul Smedley
+        BUILD_DIR="1520-685"           # waar qt685.sh bouwt
+        BUILD_SCRIPT="qt685.sh"
+        QT_DESC="Qt 6.8.5 en QtWebEngine 6.8.5 (Chromium 122) van Paul Smedley"
+        ;;
+    *)
+        echo "Gebruik: sh package-os2.sh [685|683]"
+        exit 2
+        ;;
+esac
 DIST_DIR="dist"
 APP_NAME="SpacePenguin"
 # Andere mappen op H: met DLL's (gcc-runtime, eigen libs). Deze gaan voor
@@ -54,7 +71,7 @@ EXE=""
 for f in "$BUILD_DIR/SpacePenguin.exe" "$BUILD_DIR/spacepenguin.exe"; do
     [ -f "$f" ] && EXE="$f" && break
 done
-[ -n "$EXE" ] || die "Geen SpacePenguin.exe in $BUILD_DIR - eerst bouwen met: sh qt683.sh"
+[ -n "$EXE" ] || die "Geen SpacePenguin.exe in $BUILD_DIR - eerst bouwen met: sh $BUILD_SCRIPT"
 [ -d "$QT_PREFIX" ] || die "Qt niet gevonden in $QT_PREFIX"
 command -v python3 >/dev/null 2>&1 || die "python3 niet gevonden (nodig om de DLL-afhankelijkheden te lezen)"
 ok "Programma : $EXE"
@@ -225,7 +242,7 @@ EOF
     echo "SpacePenguin $VERSION voor OS/2 (ArcaOS)"
     echo "========================================"
     echo ""
-    echo "Gebouwd met gcc 15.2.0, Qt 6.8.3 en QtWebEngine 6.2.6 (Chromium 94)."
+    echo "Gebouwd met gcc 15.2.0, $QT_DESC."
     echo "Starten: SpacePenguin.cmd"
     echo ""
     echo "Let op: Chromium 94 is oud en mist veel beveiligingsfixes."

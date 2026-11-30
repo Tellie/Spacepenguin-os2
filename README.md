@@ -1,8 +1,16 @@
 # SpacePenguin
 
+[![chat: on gitter](https://img.shields.io/badge/chat-on%20gitter-46BC99?logo=gitter&logoColor=white)](https://app.gitter.im/#/room/!n3l63HRwqwXe2L9jqzIKUD6XOwhIM_-dn0T-2MOY_00)
+[![build](https://github.com/developer1-vd/SpacePenguin/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/developer1-vd/SpacePenguin/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/developer1-vd/SpacePenguin?include_prereleases&sort=semver&label=release)](https://github.com/developer1-vd/SpacePenguin/releases)
+[![Homebrew test on macOS](https://github.com/developer1-vd/homebrew-spacepenguin/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/developer1-vd/homebrew-spacepenguin/actions/workflows/test.yml)
+[![license: GPL-3.0](https://img.shields.io/github/license/developer1-vd/SpacePenguin)](LICENSE)
+
 A secure, lightweight, and usable browser written in Qt.
 
 **Website:** <https://developer1-vd.github.io/SpacePenguin/> (from [`docs/`](docs/))
+
+**Chat:** [SpacePenguin on Gitter](https://app.gitter.im/#/room/!n3l63HRwqwXe2L9jqzIKUD6XOwhIM_-dn0T-2MOY_00): questions, ideas and help. Bugs go in [issues](https://github.com/developer1-vd/SpacePenguin/issues).
 
 ![SpacePenguin's start page, with three tabs open](docs/screenshot.png)
 
@@ -41,9 +49,14 @@ one extra step:
 ### Homebrew (macOS)
 
 ```sh
-brew tap developer1-vd/spacepenguin https://github.com/developer1-vd/SpacePenguin
+brew tap developer1-vd/spacepenguin
+brew trust developer1-vd/spacepenguin
 brew install --cask spacepenguin
 ```
+
+The cask lives in [developer1-vd/homebrew-spacepenguin](https://github.com/developer1-vd/homebrew-spacepenguin).
+Homebrew installs from other people's taps only once you trust them, which
+`brew trust` does, once.
 
 `brew upgrade --cask spacepenguin` installs new releases. The first start still
 needs *Open Anyway*, as above.
@@ -514,10 +527,10 @@ on each of them for every push.
 | Linux (X11 and Wayland), any distribution, x86-64 and ARM64 | GCC, Qt 6.8+ | AppImage, Flatpak, `.deb`, `.rpm`, Arch package, Nix flake | desktop entry, AppStream metadata and icons installed under `share/` |
 | FreeBSD 14+, OpenBSD, NetBSD (X11 and Wayland) | Clang or GCC, the system's Qt 6.8+ from packages | build from source (`./install-deps.sh`, then CMake) | same desktop entry and icons as Linux; no AppArmor profile |
 | ChromeOS (Linux development environment), Intel/AMD and ARM | — | the AppImage, through `install.sh` (or `packaging/chromeos/install.sh`) | appears in the ChromeOS launcher; tuned for 4 GB machines — see [Chromebooks](#chromebooks) |
-| Android 9+ (ARM64) | Qt Quick + QtWebView, Qt 6.8 | APK | a separate, smaller app on the phone's own web engine — see [Phones](#phones-android-and-ios) |
-| iOS and iPadOS 16+ | Qt Quick + QtWebView, Qt 6.8 | unsigned `.ipa` to sideload; signed `.ipa` with your Apple team | as Android |
-| Windows 10 and 11 x64 | MSVC 2022, Qt 6.8 | installer (per-user or all users) and portable zip | icon and version info embedded; MSVC runtime included; no console window |
-| macOS 12 Monterey to 26 Tahoe, Apple silicon and Intel | Apple Clang, Qt 6.8 | universal `.app` (zip) and DMG | Tahoe-style icon, registered for `http`/`https`; ready to notarise |
+| Android 9+ (ARM64) | Qt Quick + QtWebView, Qt 6.11 | APK | a separate, smaller app on the phone's own web engine — see [Phones](#phones-android-and-ios) |
+| iOS and iPadOS 17+ | Qt Quick + QtWebView, Qt 6.11 | unsigned `.ipa` to sideload; signed `.ipa` with your Apple team | as Android |
+| Windows 10 and 11 x64 | MSVC 2022, Qt 6.11 | installer (per-user or all users) and portable zip | icon and version info embedded; MSVC runtime included; no console window |
+| macOS 13 Ventura to 26 Tahoe, Apple silicon and Intel | Apple Clang, Qt 6.11 | universal `.app` (zip) and DMG | Tahoe-style icon, registered for `http`/`https`; ready to notarise |
 
 Tested in CI on every push: Ubuntu 22.04 (AppImage), Ubuntu 24.04 and **Ubuntu
 26.04 LTS "Resolute Raccoon"** (native `.deb` against its Qt 6.10), Debian 13,
@@ -689,6 +702,7 @@ desktop.
 | macOS DMG | drag SpacePenguin from Applications to the Bin |
 | `.deb` / `.rpm` / Arch | `sudo apt remove spacepenguin`, `sudo dnf remove spacepenguin`, `sudo pacman -R spacepenguin` |
 | Flatpak | `flatpak uninstall io.github.developer1_vd.SpacePenguin` |
+| AppImage you downloaded yourself | delete the `.AppImage` file (and its menu entry, if Gear Lever or AppImageLauncher added one) |
 | Android, iPhone | as any app: touch and hold its icon, then remove it |
 
 Your bookmarks, history, saved logins and settings are kept, so installing again
@@ -804,7 +818,7 @@ Windows, use `--parallel 2` on machines with 8 GB or less. With Ninja
 (`cmake -B build -G Ninja`) the limit is built in.
 
 Qt from `.qt/` or the system is found automatically; to use another Qt, pass
-`-DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.3/<gcc_64|msvc2022_64|macos>`. The toolchain
+`-DCMAKE_PREFIX_PATH=/path/to/Qt/6.11.3/<gcc_64|msvc2022_64|macos>`. The toolchain
 needs CMake 3.21+ and a C++20 compiler: GCC 11+ or Clang 14+ on Linux, MSVC 2022
 on Windows, Xcode 14+ on macOS.
 
@@ -856,13 +870,13 @@ it is on; CI builds them all and, for a `v*` tag, attaches them to a GitHub rele
 | ------- | ------- | ------ | ------- |
 | AppImage | `./build-appimage.sh` | `SpacePenguin-<v>-x86_64.AppImage` (or `aarch64`) | any Linux distribution with glibc at least as new as the build machine's (CI: Ubuntu 22.04 and newer, Debian 12+, Fedora 36+, RHEL 9+) |
 | Flatpak | `flatpak-builder` with `packaging/flatpak/io.github.developer1_vd.SpacePenguin.yml` (the commands are at its top) | `SpacePenguin-x86_64.flatpak` and `-aarch64` | any distribution with Flatpak, x86-64 and ARM64, on the KDE 6.11 runtime |
-| `.deb` / `.rpm` | `./build-linux-packages.sh` | `spacepenguin_<v>_amd64.deb`, `spacepenguin-<v>-1.x86_64.rpm` | the distribution it was built on; needs that distribution's Qt 6.8+ (Debian 13, Ubuntu 26.04 LTS, Fedora 41, openSUSE Tumbleweed, …) |
+| `.deb` / `.rpm` | `./build-linux-packages.sh` | `spacepenguin-<v>-<distribution>-amd64.deb`, `spacepenguin-<v>-<distribution>-x86_64.rpm` | the distribution it was built on; needs that distribution's Qt 6.8+ (Debian 13, Ubuntu 26.04 LTS, Fedora 41, openSUSE Tumbleweed, …) |
 | Nix | `nix build` | `result/` (a Nix store path) | NixOS and any Linux or macOS with Nix |
 | Arch package | `makepkg -si` in `packaging/arch` | `spacepenguin-<v>-1-x86_64.pkg.tar.zst` | Arch, Manjaro, EndeavourOS, … |
-| macOS | `./build-dmg.sh --universal` | `SpacePenguin-<v>-macos.dmg` and `.zip` of the `.app` | macOS 12+, Apple silicon and Intel |
+| macOS | `./build-dmg.sh --universal` | `SpacePenguin-<v>-macos.dmg` and `.zip` of the `.app` | macOS 13+, Apple silicon and Intel |
 | Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` | `SpacePenguin-<v>-windows-x64-setup.exe` and `-windows-x64.zip` | Windows 10/11 x64, nothing else needed |
 | Android | `./build-android.sh` (`--release` to sign with your key) | `SpacePenguin-<v>-android-arm64.apk` | Android 9+ on ARM64 |
-| iPhone and iPad | `./build-ios.sh --unsigned` (macOS with Xcode; `--team <ID>` to sign) | `SpacePenguin-<v>-ios-unsigned.ipa` | iOS 16+, sideloaded |
+| iPhone and iPad | `./build-ios.sh --unsigned` (macOS with Xcode; `--team <ID>` to sign) | `SpacePenguin-<v>-ios-unsigned.ipa` | iOS 17+, sideloaded |
 
 Every script takes `--help` (`-Help` on Windows). Signing is optional:
 `build-appimage.sh --sign` (GPG), `build-dmg.sh --sign "Developer ID Application: …"
@@ -930,6 +944,9 @@ printed by default, since they come from the sites themselves; set
   storage) is removed with everything else, as Qt has no per-site API for it
 - The theme applies to application chrome and internal pages only; website
   colours follow each site's own CSS
+- eBay answers every page with "Sorry, something went wrong on our end": its bot
+  protection refuses QtWebEngine browsers, whatever the user agent, the blocker
+  or the Qt version. Use another browser for eBay
 - Internal `about:` pages do not create a back/forward history entry
 - `Ctrl+F` uses the renderer's find pass, one tab at a time
 - Packages are not code signed. Unsigned Windows installers trigger SmartScreen,

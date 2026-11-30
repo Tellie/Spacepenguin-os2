@@ -6,6 +6,7 @@
 #
 # Writes Casks/spacepenguin.rb and packaging/winget/<version>/. Run it after the
 # release workflow has published (or re-published) that version, then commit.
+# The cask is what people install: copy it to Casks/ in developer1-vd/homebrew-spacepenguin.
 # The winget folder is what goes to microsoft/winget-pkgs (see packaging/winget/README.md).
 set -euo pipefail
 
@@ -39,9 +40,11 @@ download="https://github.com/${REPO}/releases/download/v${VERSION}"
 mkdir -p "${ROOT}/Casks"
 cat >"${ROOT}/Casks/spacepenguin.rb" <<EOF
 # Install with:
-#   brew tap developer1-vd/spacepenguin https://github.com/developer1-vd/SpacePenguin
+#   brew tap developer1-vd/spacepenguin
+#   brew trust developer1-vd/spacepenguin
 #   brew install --cask spacepenguin
-# Written by tools/update-package-manifests.sh; run it again for a new release.
+# Written by tools/update-package-manifests.sh in developer1-vd/SpacePenguin;
+# copied here for each release.
 cask "spacepenguin" do
   version "${VERSION}"
   sha256 "${dmg_sha}"
@@ -51,7 +54,24 @@ cask "spacepenguin" do
   desc "Secure, lightweight browser built on Qt and Chromium"
   homepage "https://github.com/${REPO}"
 
-  depends_on macos: ">= :monterey"
+  # Release candidates count too: GitHub marks them pre-releases, which livecheck
+  # skips by default.
+  livecheck do
+    url :url
+    regex(/^v?(\\d+(?:\\.\\d+)+(?:-rc\\.\\d+)?)\$/i)
+    strategy :github_releases do |json, regex|
+      json.map do |release|
+        next if release["draft"]
+
+        match = release["tag_name"]&.match(regex)
+        next if match.blank?
+
+        match[1]
+      end
+    end
+  end
+
+  depends_on macos: :ventura
 
   app "SpacePenguin.app"
 
