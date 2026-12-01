@@ -274,8 +274,17 @@ void BrowserPage::javaScriptConsoleMessage(JavaScriptConsoleMessageLevel level,
         return;
     }
     static const bool forward = qEnvironmentVariableIntValue("SPACEPENGUIN_JS_CONSOLE") != 0;
-    if (forward)
-        QWebEnginePage::javaScriptConsoleMessage(level, message, lineNumber, sourceID);
+    if (!forward)
+        return;
+    // For errors also say where they come from: the page itself, a frame of an
+    // ad network, or a script that SpacePenguin or an extension put in.
+    if (level == ErrorMessageLevel && !sourceID.isEmpty()) {
+        QWebEnginePage::javaScriptConsoleMessage(
+            level, QStringLiteral("%1  [%2:%3]").arg(message, sourceID).arg(lineNumber),
+            lineNumber, sourceID);
+        return;
+    }
+    QWebEnginePage::javaScriptConsoleMessage(level, message, lineNumber, sourceID);
 }
 
 }
