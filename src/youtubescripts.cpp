@@ -14,50 +14,64 @@ const char kAdRemovalScript[] = R"JS(
   if (window.__spYouTubeAds) return;
   window.__spYouTubeAds = true;
 
+  // YouTube checks whether JSON.parse and friends are still native; the
+  // replacements below answer toString() with the original's source.
+  var nativeToString = Function.prototype.toString;
+  var originals = new WeakMap();
+  var disguise = function (replacement, original) {
+    originals.set(replacement, original);
+    return replacement;
+  };
+  Function.prototype.toString = disguise(function toString() {
+    return nativeToString.call(originals.get(this) || this);
+  }, nativeToString);
+
   var AD_KEYS = ['adPlacements', 'adSlots', 'playerAds', 'adBreakHeartbeatParams'];
+  var pruneOne = function (target) {
+    if (!target || typeof target !== 'object') return;
+    for (var k = 0; k < AD_KEYS.length; k++) {
+      if (Object.prototype.hasOwnProperty.call(target, AD_KEYS[k])) delete target[AD_KEYS[k]];
+    }
+  };
+  // Only player data is touched: anything else YouTube parses passes through.
   var prune = function (data) {
     try {
       if (!data || typeof data !== 'object') return data;
-      var targets = [data, data.playerResponse, data.response && data.response.playerResponse];
       if (Array.isArray(data)) {
         for (var a = 0; a < data.length; a++) {
-          if (data[a] && typeof data[a] === 'object') targets.push(data[a].playerResponse);
+          if (data[a] && typeof data[a] === 'object') pruneOne(data[a].playerResponse);
         }
+        return data;
       }
-      for (var t = 0; t < targets.length; t++) {
-        var target = targets[t];
-        if (!target || typeof target !== 'object') continue;
-        for (var k = 0; k < AD_KEYS.length; k++) {
-          if (AD_KEYS[k] in target) delete target[AD_KEYS[k]];
-        }
-      }
+      if (data.playabilityStatus || data.streamingData) pruneOne(data);
+      pruneOne(data.playerResponse);
+      if (data.response) pruneOne(data.response.playerResponse);
     } catch (e) {}
     return data;
   };
 
   var originalParse = JSON.parse;
-  JSON.parse = function () {
+  JSON.parse = disguise(function parse() {
     return prune(originalParse.apply(this, arguments));
-  };
+  }, originalParse);
 
   if (window.Response && Response.prototype.json) {
     var originalJson = Response.prototype.json;
-    Response.prototype.json = function () {
+    Response.prototype.json = disguise(function json() {
       return originalJson.apply(this, arguments).then(prune);
-    };
+    }, originalJson);
   }
 
   // The first video's data arrives as a global assigned by an inline script.
-  ['ytInitialPlayerResponse', 'playerResponse'].forEach(function (name) {
-    var value;
-    try {
-      Object.defineProperty(window, name, {
-        configurable: true,
-        get: function () { return value; },
-        set: function (next) { value = prune(next); }
-      });
-    } catch (e) {}
-  });
+  var initial;
+  try {
+    Object.defineProperty(window, 'ytInitialPlayerResponse', {
+      configurable: true,
+      enumerable: true,
+      get: function () { return initial; },
+      set: function (next) { initial = prune(next); }
+    });
+  } catch (e) {}
 })();
 )JS";
 
@@ -87,7 +101,8 @@ const char kPlayerScript[] = R"JS(
       'ytd-rich-section-renderer:has(ytd-statement-banner-renderer)',
       'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]',
       '.ytp-ad-overlay-container', '.ytp-ad-image-overlay', '.ytp-ad-text-overlay',
-      'ytm-promoted-sparkles-web-renderer', 'ytm-companion-ad-renderer', 'ad-slot-renderer'
+      'ytm-promoted-sparkles-web-renderer', 'ytm-companion-ad-renderer', 'ad-slot-renderer',
+      'ytd-enforcement-message-view-model'
     ].join(',') + '{display:none!important}';
     var style = document.createElement('style');
     style.textContent = css;
@@ -119,6 +134,7 @@ const char kPlayerScript[] = R"JS(
   };
 
   var mutedByUs = false;
+  var rateBefore = 0;
   var lastSkip = null;
   setInterval(function () {
     var player = document.querySelector('.html5-video-player');
@@ -127,15 +143,18 @@ const char kPlayerScript[] = R"JS(
 
     var adShowing = player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting');
     if (BLOCK_ADS && adShowing) {
-      // An ad got through: silence it, run it to its end, press Skip.
+      // An ad got through: silence it, play it fast, press Skip. No seeking:
+      // an ad stitched into the video's own stream would jump to the video's end.
       if (!video.muted) { video.muted = true; mutedByUs = true; }
-      if (isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.2) {
-        video.currentTime = video.duration - 0.1;
+      if (!rateBefore) rateBefore = video.playbackRate || 1;
+      if (video.playbackRate < 16) {
+        try { video.playbackRate = 16; } catch (e) {}
       }
       var skip = player.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, button[id^="skip-button"]');
       if (skip) skip.click();
       return;
     }
+    if (rateBefore) { video.playbackRate = rateBefore; rateBefore = 0; }
     if (mutedByUs) { video.muted = false; mutedByUs = false; }
 
     if (!SKIP_SPONSORS) return;
