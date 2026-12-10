@@ -22,6 +22,10 @@ end
 '@SET BEGINLIBPATH=' || qt || '\bin;' || qt || '\lib;%BEGINLIBPATH%'
 '@SET PATH=' || qt || '\bin;%PATH%'
 
+/* Alleen de DLL's uit dit zoekpad. Zonder LIBPATHSTRICT hergebruikt OS/2 */
+/* een al geladen QT6CORE.DLL enz. van een andere Qt (6.8.3 <-> 6.8.5).  */
+'@SET LIBPATHSTRICT=T'
+
 /* Oude instellingen voor QtWebEngine 6.2.6 weg. Via value() en niet via  */
 /* SET: CMD.EXE weigert een tweede '=' in de waarde (SYS1003).           */
 env = 'OS2ENVIRONMENT'

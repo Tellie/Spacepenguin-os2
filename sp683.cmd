@@ -22,6 +22,10 @@ end
 '@SET BEGINLIBPATH=' || qt || '\bin;' || qt || '\lib;%BEGINLIBPATH%'
 '@SET PATH=' || qt || '\bin;%PATH%'
 
+/* Alleen de DLL's uit dit zoekpad. Zonder LIBPATHSTRICT hergebruikt OS/2 */
+/* een al geladen QT6CORE.DLL enz. van een andere Qt (6.8.3 <-> 6.8.5).  */
+'@SET LIBPATHSTRICT=T'
+
 /* Chromium-opties. Via value() en niet via SET: CMD.EXE weigert een     */
 /* tweede '=' in de waarde (SYS1003).                                    */
 /* --v8-cache-options=none: geen V8 code-cache. Die crasht de renderer   */
